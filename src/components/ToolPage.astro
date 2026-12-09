@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import Editor from './Editor.astro';
+import { SITE, TOOL_PAGES } from '../data/site.js';
+
+interface Props { page: (typeof TOOL_PAGES)[number] }
+const { page } = Astro.props;
+const url = `${SITE.origin}/${page.slug ? page.slug + '/' : ''}`;
+const ld: object[] = [
+  {
+    '@type': 'WebApplication',
+    name: page.slug ? `${page.name} | ${SITE.name}` : SITE.name,
+    url,
+    description: page.description,
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Any (runs in a web browser)',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    author: { '@type': 'Person', name: SITE.author, url: SITE.authorUrl },
+  },
+  { '@type': 'FAQPage', mainEntity: page.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+if (page.slug) ld.push({ '@type': 'BreadcrumbList', itemListElement: [
+  { '@type': 'ListItem', position: 1, name: SITE.name, item: `${SITE.origin}/` },
+  { '@type': 'ListItem', position: 2, name: page.name, item: url },
+] });
+else ld.push({ '@type': 'WebSite', name: SITE.name, url, publisher: { '@type': 'Person', name: SITE.author, url: SITE.authorUrl } });
+const how = page.h1.charAt(0).toLowerCase() + page.h1.slice(1);
+const others = TOOL_PAGES.filter((o) => o.slug !== page.slug);
+---
+<Base title={`${page.title} | ${SITE.name}`} description={page.description} jsonLd={ld}>
+  <!-- The tool fills the first screen; the page's heading and intro follow it. -->
+  <Editor focus={page.focus} />
+
+  <section class="section">
+    <div class="wrap">
+      <header class="page-head">
+        <h1>{page.h1}</h1>
+        <p class="lede">{page.sub ?? page.lede}</p>
+      </header>
+      <h2>{page.how ?? (page.slug ? `How to ${how}` : 'How to use it')}</h2>
+      {page.sub && <p class="intro">{page.lede}</p>}
+      <ol class="steps">{page.steps.map((s) => <li>{s}</li>)}</ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="narrow">
+      <h2>Questions</h2>
+      <div class="faq">
+        {page.faq.map((f) => <details name="faq"><summary>{f.q}</summary><div><p>{f.a}</p></div></details>)}
+      </div>
+      <p class="more">Also on this site: {others.map((o, i) => <>{i > 0 && (i === others.length - 1 ? ' and ' : ', ')}<a href={`/${o.slug ? o.slug + '/' : ''}`}>{o.name}</a></>)}. Working with photos? Try the free <a href="https://img.vivekbhange.tech/">Image Tools</a>.</p>
+    </div>
+  </section>
+</Base>

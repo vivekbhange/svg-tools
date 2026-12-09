@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Example: a mountain badge, saved the way design tools often save files -->
+<svg
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="240"
+   height="240"
+   viewBox="0 0 240 240"
+   version="1.1"
+   id="svg-badge"
+   sodipodi:docname="badge.svg">
+  <title>Mountain badge</title>
+  <metadata id="metadata1">
+    <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+      <rdf:Description rdf:about="">
+        <dc:format xmlns:dc="http://purl.org/dc/elements/1.1/">image/svg+xml</dc:format>
+      </rdf:Description>
+    </rdf:RDF>
+  </metadata>
+  <sodipodi:namedview id="namedview1" pagecolor="#ffffff" inkscape:zoom="2.0000000" />
+  <defs id="defs1">
+    <linearGradient id="sky-gradient" x1="0.00000000" y1="0.00000000" x2="0.00000000" y2="1.00000000">
+      <stop offset="0.00000000" style="stop-color:#ffd27a;stop-opacity:1.0000000" />
+      <stop offset="1.00000000" style="stop-color:#f2709c;stop-opacity:1.0000000" />
+    </linearGradient>
+    <clipPath id="badge-clip">
+      <circle cx="120.00000" cy="120.00000" r="100.00000" />
+    </clipPath>
+  </defs>
+  <g id="layer1" inkscape:label="Badge" inkscape:groupmode="layer">
+    <circle cx="120.00000" cy="120.00000" r="100.00000" fill="url(#sky-gradient)" />
+    <g clip-path="url(#badge-clip)">
+      <circle class="sun" cx="150.00000" cy="92.000000" r="22.000000" style="fill:#fff6d8;fill-opacity:0.90000000" />
+      <path
+         d="M 10.000000,200.00000 L 80.000000,110.00000 L 115.00000,150.00000 L 150.00000,105.00000 L 230.00000,200.00000 Z"
+         style="fill:#3b2a5a;stroke:none" />
+      <path
+         d="M 80.000000,110.00000 L 95.000000,128.00000 L 88.000000,126.00000 L 80.000000,134.00000 L 72.000000,124.00000 L 64.000000,130.00000 Z"
+         fill="#ffffff" fill-opacity="0.85000000" />
+      <path
+         d="M 150.00000,105.00000 L 168.00000,126.00000 L 158.00000,122.00000 L 150.00000,130.00000 L 141.00000,121.00000 L 134.00000,126.00000 Z"
+         fill="#ffffff" fill-opacity="0.85000000" />
+      <rect x="0.0000000" y="196.00000" width="240.00000" height="44.000000" fill="#2a1d42" />
+    </g>
+    <circle cx="120.00000" cy="120.00000" r="100.00000" fill="none" stroke="#2a1d42" stroke-width="8.0000000" />
+  </g>
+</svg>

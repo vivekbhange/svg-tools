@@ -1,0 +1,136 @@
+---
+// The tool: SVG code on the left (a plain textarea with line numbers and colours drawn underneath), the
+// preview on the right. The preview is an <img>, so scripts inside an SVG never run. Behaviour lives in
+// src/scripts/editor.js.
+interface Props { focus: 'optimize' | 'png' | 'jsx' | 'css' | 'view' }
+const { focus } = Astro.props;
+const p = (f: string) => (focus === f ? ' primary' : '');
+const tabs = [['src', 'SVG'], ['out', 'Optimized'], ['jsx', 'JSX'], ['css', 'CSS']];
+---
+<section class="editor" data-editor data-focus={focus} aria-label="SVG editor">
+  <div class="toolbar" role="toolbar" aria-label="SVG actions">
+    <div class="tb-group">
+      <label class={`tb-btn${p('view')}`} for="open-file">Open</label>
+      <input id="open-file" class="sr-only" type="file" accept=".svg,image/svg+xml" />
+      <button type="button" class="tb-btn" data-act="sample">Example</button>
+      <button type="button" class="tb-btn" data-act="clear">Clear</button>
+    </div>
+    <div class="tb-group">
+      <button type="button" class={`tb-btn${p('optimize')}`} data-act="download">Download .svg</button>
+      <button type="button" class="tb-btn" data-act="copy-svg">Copy SVG</button>
+      <button type="button" class={`tb-btn${p('png')}`} data-act="png">Download PNG</button>
+      <button type="button" class={`tb-btn${p('jsx')}`} data-act="copy-jsx">Copy JSX</button>
+      <button type="button" class={`tb-btn${p('css')}`} data-act="copy-css">Copy CSS</button>
+    </div>
+    <div class="tb-group views" aria-label="Layout">
+      <button type="button" class="tb-btn" data-settings-toggle aria-expanded="true" aria-controls="settings">Settings</button>
+      <button type="button" class="tb-btn" data-view="write" aria-pressed="false">Code</button>
+      <button type="button" class="tb-btn" data-view="split" aria-pressed="true">Split</button>
+      <button type="button" class="tb-btn" data-view="preview" aria-pressed="false">Preview</button>
+      <button type="button" class="tb-btn" data-fullscreen aria-pressed="false" title="Show the preview on the whole screen. Press Esc to leave.">Full screen</button>
+    </div>
+  </div>
+
+  <div class="settings" id="settings" role="group" aria-label="Settings">
+    <fieldset class="set">
+      <legend>Optimize</legend>
+      <label class="chk"><input type="checkbox" data-opt="optimize" /> On</label>
+      <label class="chk" title="Run SVGO several times until nothing more can be saved."><input type="checkbox" data-opt="multipass" /> Multipass</label>
+      <label class="sel" title="Digits after the decimal point in numbers and paths. Lower is smaller; too low can change the shape.">Precision
+        <select data-opt="precision">{[0, 1, 2, 3, 4, 5].map((n) => <option value={n}>{n}</option>)}</select>
+      </label>
+      <label class="chk" title="Remove the width and height so the image takes the size you give it in CSS. The viewBox is kept."><input type="checkbox" data-opt="removeDimensions" /> Remove width and height</label>
+      <label class="chk"><input type="checkbox" data-opt="removeComments" /> Remove comments</label>
+      <label class="chk"><input type="checkbox" data-opt="removeMetadata" /> Remove metadata</label>
+      <label class="chk" title="Put the file name in front of every ID, so several SVGs on one page cannot clash."><input type="checkbox" data-opt="prefixIds" /> Prefix IDs</label>
+      <label class="chk" title="Indent the result so it is easy to read. Makes the file a little bigger."><input type="checkbox" data-opt="pretty" /> Pretty print</label>
+      <label class="chk" title="Remove scripts, event handlers, javascript: links and references to other files from everything you export."><input type="checkbox" data-opt="sanitize" /> Remove scripts</label>
+    </fieldset>
+    <fieldset class="set" data-set="png">
+      <legend>PNG</legend>
+      <span class="seg" role="radiogroup" aria-label="PNG size">
+        <label><input type="radio" name="png-scale" value="1" checked /> 1x</label>
+        <label><input type="radio" name="png-scale" value="2" /> 2x</label>
+        <label><input type="radio" name="png-scale" value="4" /> 4x</label>
+        <label><input type="radio" name="png-scale" value="custom" /> Width</label>
+      </span>
+      <label class="num"><span class="sr-only">Width in pixels</span><input type="number" min="1" max="8192" step="1" inputmode="numeric" data-png-width disabled /> px</label>
+      <output class="dim" data-png-size></output>
+    </fieldset>
+    <fieldset class="set">
+      <legend>JSX</legend>
+      <label class="txt">Name <input type="text" data-jsx-name spellcheck="false" autocomplete="off" placeholder="SvgIcon" /></label>
+      <button type="button" class="set-btn" data-act="download-jsx">Download .jsx</button>
+    </fieldset>
+    <fieldset class="set">
+      <legend>CSS</legend>
+      <label class="chk"><input type="checkbox" data-css-base64 /> Base64</label>
+    </fieldset>
+    <button type="button" class="set-btn reset" data-act="reset">Reset settings</button>
+  </div>
+
+  <p class="banner" data-banner hidden></p>
+
+  <div class="panes" data-view-mode="split" data-split>
+    <div class="pane pane-src">
+      <div class="tabs" role="tablist" aria-label="Code">
+        {tabs.map(([id, label], i) => (
+          <button type="button" role="tab" class="tab" id={`tab-${id}`} data-tab={id} aria-controls={id === 'src' ? 'code-src' : 'code-out'} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? '0' : '-1'}>{label}</button>
+        ))}
+        <button type="button" class="tab-act" data-act="use-optimized" hidden title="Replace the code in the SVG tab with the optimized version. Ctrl+Z undoes it.">Use as code</button>
+      </div>
+      <div class="code" id="code-src" role="tabpanel" aria-labelledby="tab-src">
+        <!-- Line numbers and colours are drawn underneath; the textarea on top stays the real, accessible editor. -->
+        <div class="code-hl" aria-hidden="true"><div class="code-lines" data-hl></div></div>
+        <label for="src" class="sr-only">SVG code</label>
+        <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="soft" placeholder="Paste SVG code here, or open or drop an .svg file…"></textarea>
+      </div>
+      <div class="code" id="code-out" role="tabpanel" aria-labelledby="tab-out" hidden>
+        <div class="code-hl" aria-hidden="true"><div class="code-lines" data-hl></div></div>
+        <label for="out" class="sr-only" data-out-label>Optimized SVG</label>
+        <textarea id="out" spellcheck="false" readonly wrap="soft"></textarea>
+      </div>
+    </div>
+    <div class="pane pane-out">
+      <div class="viewbar" role="group" aria-label="Preview">
+        <span class="seg" aria-label="Show">
+          <button type="button" data-show="after" aria-pressed="true">Optimized</button>
+          <button type="button" data-show="before" aria-pressed="false">Original</button>
+          <button type="button" data-show="compare" aria-pressed="false">Compare</button>
+        </span>
+        <span class="seg" aria-label="Background">
+          <button type="button" data-bg="checks" aria-pressed="true" title="Checkerboard: shows transparent areas">Checks</button>
+          <button type="button" data-bg="white" aria-pressed="false">White</button>
+          <button type="button" data-bg="dark" aria-pressed="false">Dark</button>
+        </span>
+        <span class="seg" aria-label="Zoom">
+          <button type="button" data-zoom="fit" aria-pressed="true">Fit</button>
+          <button type="button" data-zoom="1" aria-pressed="false">100%</button>
+          <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+          <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+        </span>
+        <span class="zoom-val" data-zoom-val aria-live="polite">100%</span>
+      </div>
+      <div class="stage" data-stage data-bg="checks" data-show="after">
+        <div class="canvas" data-canvas>
+          <figure class="fig" data-fig="before"><img alt="Original SVG" data-img="before" /><figcaption data-cap="before">Original</figcaption></figure>
+          <figure class="fig" data-fig="after"><img alt="Optimized SVG" data-img="after" /><figcaption data-cap="after">Optimized</figcaption></figure>
+        </div>
+        <p class="stage-msg" data-msg hidden></p>
+        <button type="button" class="stage-exit" data-exit-full>Exit full screen <kbd>Esc</kbd></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="statusbar">
+    <span data-sizes></span>
+    <span data-dims></span>
+    <span data-saved></span>
+    <span class="sr-only" data-announce aria-live="polite"></span>
+  </div>
+  <div class="dropzone" data-dropzone hidden><p>Drop the SVG to open it</p></div>
+</section>
+
+<script>
+  import '../scripts/editor.js';
+</script>

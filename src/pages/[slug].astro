@@ -1,0 +1,10 @@
+---
+import ToolPage from '../components/ToolPage.astro';
+import { TOOL_PAGES } from '../data/site.js';
+
+export function getStaticPaths() {
+  return TOOL_PAGES.filter((p) => p.slug).map((page) => ({ params: { slug: page.slug }, props: { page } }));
+}
+const { page } = Astro.props;
+---
+<ToolPage page={page} />

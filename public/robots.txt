@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://svg.vivekbhange.tech/sitemap.xml

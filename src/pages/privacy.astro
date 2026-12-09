@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site.js';
+---
+<Base title={`Privacy | ${SITE.name}`} description="How SVG Tools handles your files: everything is processed in your browser, nothing is uploaded, and your current SVG stays on your device.">
+  <div class="narrow">
+    <header class="page-head"><h1>Privacy</h1><p class="lede">Short version: your SVG never leaves your device. There is nothing to upload and nowhere for it to go.</p></header>
+    <div class="prose">
+      <h2>Your files</h2>
+      <p>The tool runs inside your browser tab. Opening, optimising, previewing and every export (SVG, PNG, JSX and CSS) happen on your device. Your SVG is not sent to this site or anyone else. The site's security policy does not allow the page to connect to any other site, and the tool makes no requests of its own.</p>
+      <h2>What is kept on your device</h2>
+      <p>Your current SVG, its file name, your settings, the preview background and where you left the divider are kept in this browser's local storage, so they are still there after you close the tab. They never leave the device. Clear them by selecting Clear, or by clearing this site's data in your browser.</p>
+      <h2>SVGs from other people</h2>
+      <p>SVG files can contain scripts and links to other websites. The preview shows the file as an image, and browsers never run scripts or load outside files inside an image. With Remove scripts switched on (the default), scripts, event handlers, <code>javascript:</code> links and references to other files are also removed from what you export.</p>
+      <h2>Cookies and tracking</h2>
+      <p>No accounts, no cookies, no advertising and no analytics. The site is hosted on Cloudflare, which keeps standard server logs (such as IP addresses and pages requested) to run and protect the service. Those logs never include your files.</p>
+      <h2>Contact</h2>
+      <p>Made by <a href={SITE.authorUrl} rel="author">{SITE.author}</a>. Questions or problems: open an issue on <a href={`${SITE.repo}/issues`} rel="noopener">GitHub</a>.</p>
+    </div>
+  </div>
+</Base>
